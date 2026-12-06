@@ -369,8 +369,11 @@
       <p>أزرار ذكية لتثبيت تاريخ المذاكرة فوراً + سجل دقائق مرن + حفظ تلقائي</p>
     </div>
     <div class="header-actions">
+      <button type="button" class="btn btn-light btn-sm" id="btnSyncModal">☁️ مزامنة السحابة</button>
       <button type="button" class="btn btn-light btn-sm" id="btnExportCsv">تصدير Excel (CSV)</button>
       <button type="button" class="btn btn-light btn-sm" id="btnBackupJson">نسخة احتياطية</button>
+      <button type="button" class="btn btn-light btn-sm" id="btnRestoreJson">استرجاع نسخة</button>
+      <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
     </div>
   </header>
 
@@ -494,6 +497,24 @@
   </div>
 </div>
 
+<!-- Cloud Sync Modal -->
+<div id="syncModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>☁️ المزامنة التلقائية عبر Google Sheets</h3>
+    <p style="margin:0 0 8px; font-size:0.86rem; color:var(--muted);">الصق رابط Web App الخاص بـ Google Apps Script لتتزامن بياناتك تلقائياً بين الآيباد والجوال والكمبيوتر:</p>
+    <input type="url" id="syncUrlInput" class="input-box" style="width:100%; margin:6px 0 8px; direction:ltr;" placeholder="https://script.google.com/macros/s/.../exec">
+    <div id="syncStatusText" style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">الحالة: غير مربوط</div>
+    <div class="modal-actions" style="flex-wrap:wrap; justify-content:space-between;">
+      <button type="button" class="btn btn-outline btn-sm" id="btnCopyGas">نسخ كود Apps Script</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseSync">إغلاق</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnSyncPull">سحب من السحابة</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSyncPush">حفظ ورفع للسحابة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -564,10 +585,103 @@
     return JSON.parse(JSON.stringify(defaultState));
   }
 
+  const SYNC_URL_KEY = "forensic_sync_url_v1";
+  let syncPushTimer = null;
+
+  function getSyncUrl() {
+    try {
+      return (localStorage.getItem(SYNC_URL_KEY) || "").trim();
+    } catch (e) { return ""; }
+  }
+
+  function setSyncUrl(url) {
+    try {
+      localStorage.setItem(SYNC_URL_KEY, (url || "").trim());
+    } catch (e) {}
+  }
+
+  function updateSyncBadge(status) {
+    const btn = document.getElementById("btnSyncModal");
+    const statusEl = document.getElementById("syncStatusText");
+    if (!getSyncUrl()) {
+      btn.textContent = "☁️ مزامنة السحابة";
+      if (statusEl) statusEl.textContent = "الحالة: غير مربوط";
+      return;
+    }
+    if (status === "syncing") {
+      btn.textContent = "☁️ جاري المزامنة...";
+      if (statusEl) statusEl.textContent = "الحالة: جاري المزامنة...";
+    } else if (status === "ok") {
+      btn.textContent = "☁️ متزامن ✓";
+      if (statusEl) statusEl.textContent = "الحالة: متصل ومتزامن ✓";
+    } else if (status === "err") {
+      btn.textContent = "☁️ تعذر المزامنة";
+      if (statusEl) statusEl.textContent = "الحالة: تعذر الاتصال — تأكد من الرابط وصلاحية Anyone";
+    } else {
+      btn.textContent = "☁️ مربوط";
+      if (statusEl) statusEl.textContent = "الحالة: مربوط";
+    }
+  }
+
+  function pushToCloud(showNotify) {
+    const url = getSyncUrl();
+    if (!url) return;
+    updateSyncBadge("syncing");
+    fetch(url, {
+      method: "POST",
+      body: JSON.stringify(state)
+    })
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.ok) {
+          updateSyncBadge("ok");
+          if (showNotify) showToast("تم حفظ ورفع البيانات إلى Google Sheets");
+        } else {
+          updateSyncBadge("err");
+          if (showNotify) showToast("تعذر الحفظ في السحابة");
+        }
+      })
+      .catch(() => {
+        updateSyncBadge("err");
+        if (showNotify) showToast("تعذر الاتصال بـ Google Sheets");
+      });
+  }
+
+  function pullFromCloud(showNotify) {
+    const url = getSyncUrl();
+    if (!url) return;
+    updateSyncBadge("syncing");
+    fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now())
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.ok && res.data && Array.isArray(res.data.topics)) {
+          state = Object.assign({}, defaultState, res.data);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
+          updateSyncBadge("ok");
+          if (showNotify) showToast("تم تحديث البيانات من Google Sheets");
+        } else if (res && res.ok && res.empty) {
+          updateSyncBadge("ok");
+          if (showNotify) showToast("الجدول السحابي فارغ — اضغط حفظ ورفع للسحابة أولاً");
+        } else {
+          updateSyncBadge("err");
+          if (showNotify) showToast("تأكد من رابط Google Apps Script");
+        }
+      })
+      .catch(() => {
+        updateSyncBadge("err");
+        if (showNotify) showToast("تعذر الاتصال بـ Google Sheets");
+      });
+  }
+
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
+    if (getSyncUrl()) {
+      clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(() => pushToCloud(false), 700);
+    }
   }
 
   let state = loadState();
@@ -1014,7 +1128,94 @@
     showToast("تم تنزيل النسخة الاحتياطية");
   });
 
+  // Restore JSON backup
+  const restoreInput = document.getElementById("restoreFileInput");
+  document.getElementById("btnRestoreJson").addEventListener("click", () => restoreInput.click());
+  restoreInput.addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!Array.isArray(parsed.topics)) throw new Error("Invalid");
+        state = Object.assign({}, defaultState, parsed);
+        saveState();
+        renderAll();
+        showToast("تم استرجاع النسخة الاحتياطية بنجاح");
+      } catch (err) {
+        showToast("ملف النسخة الاحتياطية غير صالح");
+      }
+      restoreInput.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  // Cloud Sync Modal
+  const GAS_CODE = `function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('SyncData') || ss.insertSheet('SyncData');
+  var val = sheet.getRange('A1').getValue();
+  if (!val) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, empty: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, data: JSON.parse(val) }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('SyncData') || ss.insertSheet('SyncData');
+  var data = JSON.parse(e.postData.contents);
+  sheet.getRange('A1').setValue(JSON.stringify(data));
+  sheet.getRange('B1').setValue(new Date().toISOString());
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+  const syncModal = document.getElementById("syncModal");
+  const syncUrlInput = document.getElementById("syncUrlInput");
+
+  document.getElementById("btnSyncModal").addEventListener("click", () => {
+    syncUrlInput.value = getSyncUrl();
+    updateSyncBadge();
+    syncModal.classList.remove("hidden");
+  });
+  document.getElementById("btnCloseSync").addEventListener("click", () => {
+    syncModal.classList.add("hidden");
+  });
+  document.getElementById("btnCopyGas").addEventListener("click", () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(GAS_CODE).then(() => showToast("تم نسخ كود Apps Script"));
+    } else {
+      showToast("انسخ الكود من المحادثة");
+    }
+  });
+  document.getElementById("btnSyncPush").addEventListener("click", () => {
+    const url = syncUrlInput.value.trim();
+    if (!url) { showToast("أدخل رابط Web App أولاً"); return; }
+    setSyncUrl(url);
+    pushToCloud(true);
+  });
+  document.getElementById("btnSyncPull").addEventListener("click", () => {
+    const url = syncUrlInput.value.trim();
+    if (!url) { showToast("أدخل رابط Web App أولاً"); return; }
+    setSyncUrl(url);
+    pullFromCloud(true);
+  });
+
+  // Support ?sync=URL in query string for instant setup on any device
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("sync")) {
+    setSyncUrl(params.get("sync"));
+  }
+
   renderAll();
+  updateSyncBadge();
+  if (getSyncUrl()) {
+    pullFromCloud(false);
+  }
 })();
 </script>
 </body>
