@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Forensic Study Tracker — iPad Edition</title>
+<style>
+  :root {
+    --navy: #1B365D;
+    --teal: #0D7377;
+    --teal-light: #E6F4F4;
+    --bg: #F3F6FA;
+    --card: #FFFFFF;
+    --border: #D8E1EC;
+    --text: #0F172A;
+    --muted: #64748B;
+    --green-bg: #D1E7DD;
+    --green-tx: #0F5132;
+    --amber-bg: #FFF3CD;
+    --amber-tx: #664D03;
+    --blue-bg: #CFE2FF;
+    --blue-tx: #084298;
+    --red-bg: #F8D7DA;
+    --red-tx: #842029;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy), #254B80);
+    color: #fff;
+    padding: 18px 20px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 14px rgba(27, 54, 93, 0.16);
+  }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+  header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.88; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+  .btn-sm { min-height: 38px; padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
+  .btn-danger { background: var(--red-bg); color: var(--red-tx); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--navy); }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .kpi-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--navy);
+    background: #FFFDF4;
+    font-family: inherit;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: #fff;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 18px;
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .hidden { display: none !important; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .add-form {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 260px;
+  }
+  .input-box {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 6px 13px;
+    min-height: 36px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  .topic-list { display: flex; flex-direction: column; gap: 10px; }
+  .topic-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topic-card.due-today { border-right: 5px solid #D97706; background: #FFFBEB; }
+  .topic-card.done-card { border-right: 5px solid #15803D; background: #F6FEF9; }
+  .topic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .topic-title-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
+  .topic-num {
+    background: #E2E8F0;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 4px 9px;
+    border-radius: 8px;
+  }
+  .topic-name { font-weight: 700; font-size: 1.02rem; color: var(--navy); }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .badge-done { background: var(--green-bg); color: var(--green-tx); }
+  .badge-due { background: var(--amber-bg); color: var(--amber-tx); }
+  .badge-prog { background: var(--blue-bg); color: var(--blue-tx); }
+
+  .study-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+  }
+  .smart-btn {
+    border: 1px dashed #94A3B8;
+    background: #F8FAFC;
+    color: var(--navy);
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-height: 46px;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .smart-btn.stamped {
+    border-style: solid;
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+  .smart-btn.due-btn {
+    border-style: solid;
+    border-color: #D97706;
+    background: var(--amber-bg);
+    color: var(--amber-tx);
+  }
+  .smart-btn .sb-title { font-size: 0.78rem; font-weight: 700; }
+  .smart-btn .sb-date { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .smart-btn.stamped .sb-date { color: var(--teal); }
+
+  .tick-btn {
+    min-height: 44px;
+    min-width: 84px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tick-btn.checked {
+    background: var(--green-bg);
+    color: var(--green-tx);
+    border-color: #86EFAC;
+  }
+
+  /* Study Log & Timer */
+  .timer-box {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .timer-display {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+    background: #F8FAFC;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 8px;
+    text-align: center;
+    font-weight: 700;
+  }
+  td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  tr:nth-child(even) td { background: #F8FAFC; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin: 0 0 8px; color: var(--navy); }
+  .modal textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    margin: 10px 0 14px;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    z-index: 60;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Forensic Study Tracker (iPad)</h1>
+      <p>أزرار ذكية لتثبيت تاريخ المذاكرة فوراً + سجل دقائق مرن + حفظ تلقائي</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-light btn-sm" id="btnExportCsv">تصدير Excel (CSV)</button>
+      <button type="button" class="btn btn-light btn-sm" id="btnBackupJson">نسخة احتياطية</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">تاريخ الاختبار</div>
+      <input type="date" id="examDateInput" class="kpi-input" aria-label="تاريخ الاختبار">
+      <div class="kpi-sub" id="daysLeftText">حدد تاريخ الاختبار</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">الهدف اليومي (دقائق)</div>
+      <input type="number" id="dailyGoalInput" class="kpi-input" min="10" step="10" aria-label="الهدف اليومي بالدقائق">
+      <div class="kpi-sub" id="dailyGoalHours">3.0 ساعة يومياً</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">نسبة الإنجاز</div>
+      <div class="kpi-val" id="kpiCompletion">0%</div>
+      <div class="kpi-sub" id="kpiDoneCount">0 من 0 موضوع</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">مؤشر الجاهزية</div>
+      <div class="kpi-val" id="kpiPacing">0.0 موضوع/يوم</div>
+      <div class="kpi-sub" id="kpiDueToday">مراجعات اليوم: 0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">إجمالي ساعات المذاكرة</div>
+      <div class="kpi-val" id="kpiTotalHours">0.0 ساعة</div>
+      <div class="kpi-sub" id="kpiTotalMins">0 دقيقة مسجلة</div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabTopicsBtn">المواضيع والمراجعات</button>
+    <button type="button" class="tab-btn" id="tabLogBtn">سجل الدقائق والمؤقت</button>
+  </div>
+
+  <!-- Topics Panel -->
+  <section id="panelTopics" class="panel">
+    <div class="toolbar">
+      <form class="add-form" id="addTopicForm">
+        <input type="text" id="newTopicInput" class="input-box" placeholder="اكتب اسم الموضوع الجديد..." required>
+        <button type="submit" class="btn btn-primary">+ إضافة</button>
+        <button type="button" class="btn btn-outline" id="btnOpenBulk">لصق قائمة</button>
+      </form>
+      <div class="filter-pills">
+        <button type="button" class="pill active" data-filter="all">الكل</button>
+        <button type="button" class="pill" data-filter="due">مراجعة اليوم</button>
+        <button type="button" class="pill" data-filter="inprogress">قيد المذاكرة</button>
+        <button type="button" class="pill" data-filter="done">مكتمل</button>
+      </div>
+    </div>
+    <div id="topicList" class="topic-list"></div>
+  </section>
+
+  <!-- Study Log & Timer Panel -->
+  <section id="panelLog" class="panel hidden">
+    <div class="timer-box">
+      <div>
+        <div class="kpi-label">مؤقت الجلسة المرن (Stopwatch)</div>
+        <div class="timer-display" id="timerDisplay">00:00</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnTimerToggle">ابدأ الجلسة</button>
+        <button type="button" class="btn btn-outline" id="btnTimerSave">حفظ الدقائق في السجل</button>
+        <button type="button" class="btn btn-outline" id="btnTimerReset">تصفير</button>
+      </div>
+    </div>
+
+    <form class="log-form" id="addLogForm">
+      <input type="date" id="logDateInput" class="input-box" required>
+      <select id="logTopicSelect" class="input-box">
+        <option value="">-- الموضوع (اختياري) --</option>
+      </select>
+      <input type="number" id="logMinutesInput" class="input-box" placeholder="الدقائق (مثلاً 90)" min="1" required>
+      <input type="number" id="logSessionsInput" class="input-box" placeholder="عدد الجلسات (اختياري)" min="0">
+      <button type="submit" class="btn btn-primary">+ تسجيل اليوم</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>الموضوع</th>
+            <th>الدقائق</th>
+            <th>الساعات</th>
+            <th>الجلسات</th>
+            <th>الهدف</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Bulk Import Modal -->
+<div id="bulkModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>إضافة مواضيع دفعة واحدة</h3>
+    <p style="margin:0; font-size:0.86rem; color:var(--muted);">الصق قائمة المحاضرات أو المواضيع هنا (موضوع واحد في كل سطر):</p>
+    <textarea id="bulkTextarea" placeholder="مثال:&#10;Forensic Toxicology&#10;Asphyxia&#10;Firearm Injuries"></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="btnCloseBulk">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmBulk">إضافة الكل</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Date Modal -->
+<div id="dateModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="dateModalTitle">تعديل التاريخ</h3>
+    <input type="date" id="dateModalInput" class="kpi-input" style="margin:12px 0;">
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" id="btnClearDate">مسح التاريخ</button>
+      <button type="button" class="btn btn-outline" id="btnCancelDate">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="btnSaveDate">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "forensic_ipad_tracker_v1";
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function addDays(dateStr, days) {
+    if (!dateStr) return "";
+    const parts = dateStr.split("-").map(Number);
+    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    dt.setDate(dt.getDate() + days);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const day = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function diffDays(futureStr, fromStr) {
+    if (!futureStr || !fromStr) return null;
+    const a = new Date(futureStr + "T00:00:00");
+    const b = new Date(fromStr + "T00:00:00");
+    return Math.round((a - b) / 86400000);
+  }
+
+  const defaultState = {
+    examDate: "",
+    dailyGoal: 180,
+    filter: "all",
+    topics: [
+      { id: "t1", title: "Clarkship", firstStudy: "2024-04-26", secondStudy: "2024-05-02", thirdStudy: "2024-05-06", fourthStudy: "2024-05-23", done: false },
+      { id: "t2", title: "Death", firstStudy: "2026-12-05", secondStudy: "", thirdStudy: "", fourthStudy: "", done: false }
+    ],
+    logs: [
+      { id: "l15", date: "2025-04-26", topic: "", minutes: 325, sessions: "" },
+      { id: "l14", date: "2025-04-25", topic: "", minutes: 240, sessions: "" },
+      { id: "l13", date: "2025-04-24", topic: "", minutes: 300, sessions: "" },
+      { id: "l12", date: "2025-04-23", topic: "", minutes: 180, sessions: "" },
+      { id: "l11", date: "2025-04-22", topic: "", minutes: 300, sessions: "" },
+      { id: "l10", date: "2025-04-21", topic: "", minutes: 240, sessions: "" },
+      { id: "l9",  date: "2025-04-20", topic: "", minutes: 240, sessions: "" },
+      { id: "l8",  date: "2025-04-19", topic: "", minutes: 120, sessions: "" },
+      { id: "l7",  date: "2025-04-18", topic: "", minutes: 150, sessions: "" },
+      { id: "l6",  date: "2025-04-17", topic: "", minutes: 120, sessions: "" },
+      { id: "l5",  date: "2025-04-16", topic: "", minutes: 120, sessions: "" },
+      { id: "l4",  date: "2025-04-15", topic: "", minutes: 200, sessions: "" },
+      { id: "l3",  date: "2025-04-14", topic: "", minutes: 120, sessions: "" },
+      { id: "l2",  date: "2025-04-13", topic: "", minutes: 120, sessions: "" },
+      { id: "l1",  date: "2025-04-10", topic: "", minutes: 318, sessions: "" }
+    ]
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, defaultState, parsed);
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  let state = loadState();
+  let editingDateTarget = null;
+  let timerInterval = null;
+  let timerSeconds = 0;
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add("hidden"), 2400);
+  }
+
+  function isTopicDueToday(t) {
+    if (t.done || !t.firstStudy) return false;
+    const today = todayStr();
+    const d2Target = addDays(t.firstStudy, 3);
+    const d3Target = addDays(t.firstStudy, 7);
+    const d4Target = addDays(t.firstStudy, 15);
+    return (
+      (!t.secondStudy && d2Target <= today) ||
+      (t.secondStudy && !t.thirdStudy && d3Target <= today) ||
+      (t.thirdStudy && !t.fourthStudy && d4Target <= today)
+    );
+  }
+
+  function renderKPIs() {
+    const today = todayStr();
+    document.getElementById("examDateInput").value = state.examDate || "";
+    document.getElementById("dailyGoalInput").value = state.dailyGoal || 180;
+    document.getElementById("dailyGoalHours").textContent = `${((state.dailyGoal || 180) / 60).toFixed(1)} ساعة يومياً`;
+
+    const daysLeftEl = document.getElementById("daysLeftText");
+    let daysLeft = 0;
+    if (state.examDate) {
+      daysLeft = Math.max(0, diffDays(state.examDate, today));
+      daysLeftEl.textContent = daysLeft === 0 ? "اليوم موعد الاختبار أو انتهى" : `المتبقي: ${daysLeft} يوم`;
+    } else {
+      daysLeftEl.textContent = "حدد تاريخ الاختبار";
+    }
+
+    const totalTopics = state.topics.length;
+    const doneTopics = state.topics.filter(t => t.done).length;
+    const pct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
+    document.getElementById("kpiCompletion").textContent = `${pct}%`;
+    document.getElementById("kpiDoneCount").textContent = `${doneTopics} من ${totalTopics} موضوع`;
+
+    const remaining = totalTopics - doneTopics;
+    const pace = daysLeft > 0 ? (remaining / daysLeft).toFixed(1) : "0.0";
+    document.getElementById("kpiPacing").textContent = `${pace} موضوع/يوم`;
+
+    const dueCount = state.topics.filter(isTopicDueToday).length;
+    document.getElementById("kpiDueToday").textContent = `مراجعات اليوم: ${dueCount}`;
+
+    const totalMins = state.logs.reduce((acc, l) => acc + (Number(l.minutes) || 0), 0);
+    document.getElementById("kpiTotalHours").textContent = `${(totalMins / 60).toFixed(1)} ساعة`;
+    document.getElementById("kpiTotalMins").textContent = `${totalMins.toLocaleString()} دقيقة مسجلة`;
+  }
+
+  function renderTopicSelect() {
+    const sel = document.getElementById("logTopicSelect");
+    const current = sel.value;
+    sel.innerHTML = '<option value="">-- الموضوع (اختياري) --</option>';
+    state.topics.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t.title;
+      opt.textContent = t.title;
+      sel.appendChild(opt);
+    });
+    sel.value = current;
+  }
+
+  function renderTopics() {
+    const list = document.getElementById("topicList");
+    list.innerHTML = "";
+    const today = todayStr();
+
+    const filtered = state.topics.filter(t => {
+      if (state.filter === "done") return t.done;
+      if (state.filter === "due") return isTopicDueToday(t);
+      if (state.filter === "inprogress") return !t.done;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="text-align:center; padding:24px; color:var(--muted);">لا توجد مواضيع في هذا التصنيف حالياً.</div>';
+      return;
+    }
+
+    filtered.forEach((t, idx) => {
+      const due = isTopicDueToday(t);
+      const card = document.createElement("div");
+      card.className = "topic-card" + (t.done ? " done-card" : (due ? " due-today" : ""));
+
+      const statusBadge = t.done
+        ? '<span class="badge badge-done">مكتمل ✓</span>'
+        : (due ? '<span class="badge badge-due">مراجعة مستحقة</span>' : '<span class="badge badge-prog">قيد المذاكرة</span>');
+
+      const d2Target = t.firstStudy ? addDays(t.firstStudy, 3) : "";
+      const d3Target = t.firstStudy ? addDays(t.firstStudy, 7) : "";
+      const d4Target = t.firstStudy ? addDays(t.firstStudy, 15) : "";
+
+      const d2Due = Boolean(!t.done && t.firstStudy && !t.secondStudy && d2Target <= today);
+      const d3Due = Boolean(!t.done && t.secondStudy && !t.thirdStudy && d3Target <= today);
+      const d4Due = Boolean(!t.done && t.thirdStudy && !t.fourthStudy && d4Target <= today);
+
+      card.innerHTML = `
+        <div class="topic-top">
+          <div class="topic-title-wrap">
+            <span class="topic-num">#${idx + 1}</span>
+            <span class="topic-name">${escapeHtml(t.title)}</span>
+            ${statusBadge}
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="tick-btn ${t.done ? "checked" : ""}" data-action="tick" data-id="${t.id}">
+              ${t.done ? "✓ تم" : "تحديد ✓"}
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="delete-topic" data-id="${t.id}" aria-label="حذف الموضوع">حذف</button>
+          </div>
+        </div>
+        <div class="study-buttons">
+          <button type="button" class="smart-btn ${t.firstStudy ? "stamped" : ""}" data-action="stamp" data-field="firstStudy" data-id="${t.id}">
+            <span class="sb-title">First Study</span>
+            <span class="sb-date">${t.firstStudy ? t.firstStudy : "اضغط لتسجيل اليوم"}</span>
+          </button>
+          <button type="button" class="smart-btn ${t.secondStudy ? "stamped" : (d2Due ? "due-btn" : "")}" data-action="stamp" data-field="secondStudy" data-id="${t.id}">
+            <span class="sb-title">Second Study (+3d)</span>
+            <span class="sb-date">${t.secondStudy ? t.secondStudy : (d2Target ? "الموعد: " + d2Target : "اضغط لتسجيل اليوم")}</span>
+          </button>
+          <button type="button" class="smart-btn ${t.thirdStudy ? "stamped" : (d3Due ? "due-btn" : "")}" data-action="stamp" data-field="thirdStudy" data-id="${t.id}">
+            <span class="sb-title">3rd Review (+7d)</span>
+            <span class="sb-date">${t.thirdStudy ? t.thirdStudy : (d3Target ? "الموعد: " + d3Target : "اضغط لتسجيل اليوم")}</span>
+          </button>
+          <button type="button" class="smart-btn ${t.fourthStudy ? "stamped" : (d4Due ? "due-btn" : "")}" data-action="stamp" data-field="fourthStudy" data-id="${t.id}">
+            <span class="sb-title">4th Review (+15d)</span>
+            <span class="sb-date">${t.fourthStudy ? t.fourthStudy : (d4Target ? "الموعد: " + d4Target : "اضغط لتسجيل اليوم")}</span>
+          </button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function renderLogs() {
+    const tbody = document.getElementById("logTableBody");
+    tbody.innerHTML = "";
+    const goal = Number(state.dailyGoal) || 180;
+    const sorted = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
+    sorted.forEach(l => {
+      const mins = Number(l.minutes) || 0;
+      const hrs = (mins / 60).toFixed(2);
+      const met = mins >= goal;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(l.date)}</td>
+        <td>${l.topic ? escapeHtml(l.topic) : '<span style="color:var(--muted)">عام</span>'}</td>
+        <td><strong>${mins}</strong> د</td>
+        <td>${hrs} س</td>
+        <td>${l.sessions !== "" && l.sessions !== undefined ? escapeHtml(String(l.sessions)) : "-"}</td>
+        <td><span class="badge ${met ? "badge-done" : "badge-due"}">${met ? "✓ تحقق" : "أقل"}</span></td>
+        <td><button type="button" class="btn btn-danger btn-sm" data-action="delete-log" data-id="${l.id}">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderTopicSelect();
+    renderTopics();
+    renderLogs();
+  }
+
+  // Event Listeners
+  document.getElementById("examDateInput").addEventListener("change", e => {
+    state.examDate = e.target.value;
+    saveState();
+    renderKPIs();
+  });
+
+  document.getElementById("dailyGoalInput").addEventListener("change", e => {
+    state.dailyGoal = Math.max(10, Number(e.target.value) || 180);
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("tabTopicsBtn").addEventListener("click", () => {
+    document.getElementById("tabTopicsBtn").classList.add("active");
+    document.getElementById("tabLogBtn").classList.remove("active");
+    document.getElementById("panelTopics").classList.remove("hidden");
+    document.getElementById("panelLog").classList.add("hidden");
+  });
+
+  document.getElementById("tabLogBtn").addEventListener("click", () => {
+    document.getElementById("tabLogBtn").classList.add("active");
+    document.getElementById("tabTopicsBtn").classList.remove("active");
+    document.getElementById("panelLog").classList.remove("hidden");
+    document.getElementById("panelTopics").classList.add("hidden");
+  });
+
+  document.querySelectorAll(".pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.filter = btn.dataset.filter;
+      saveState();
+      renderTopics();
+    });
+  });
+
+  document.getElementById("addTopicForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const inp = document.getElementById("newTopicInput");
+    const title = inp.value.trim();
+    if (!title) return;
+    state.topics.push({
+      id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      title,
+      firstStudy: "",
+      secondStudy: "",
+      thirdStudy: "",
+      fourthStudy: "",
+      done: false
+    });
+    inp.value = "";
+    saveState();
+    renderAll();
+    showToast("تمت إضافة الموضوع");
+  });
+
+  document.getElementById("btnOpenBulk").addEventListener("click", () => {
+    document.getElementById("bulkModal").classList.remove("hidden");
+  });
+  document.getElementById("btnCloseBulk").addEventListener("click", () => {
+    document.getElementById("bulkModal").classList.add("hidden");
+  });
+  document.getElementById("btnConfirmBulk").addEventListener("click", () => {
+    const lines = document.getElementById("bulkTextarea").value
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (lines.length === 0) {
+      document.getElementById("bulkModal").classList.add("hidden");
+      return;
+    }
+    lines.forEach((title, i) => {
+      state.topics.push({
+        id: "t_" + Date.now() + "_" + i,
+        title,
+        firstStudy: "",
+        secondStudy: "",
+        thirdStudy: "",
+        fourthStudy: "",
+        done: false
+      });
+    });
+    document.getElementById("bulkTextarea").value = "";
+    document.getElementById("bulkModal").classList.add("hidden");
+    saveState();
+    renderAll();
+    showToast(`تمت إضافة ${lines.length} موضوع`);
+  });
+
+  // Topic list delegation
+  document.getElementById("topicList").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+    const topic = state.topics.find(t => t.id === id);
+    if (!topic) return;
+
+    if (action === "tick") {
+      topic.done = !topic.done;
+      saveState();
+      renderAll();
+      showToast(topic.done ? "تم إنجاز الموضوع ✓" : "تمت إعادته لقيد المذاكرة");
+    } else if (action === "delete-topic") {
+      state.topics = state.topics.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast("تم حذف الموضوع");
+    } else if (action === "stamp") {
+      const field = btn.dataset.field;
+      if (!topic[field]) {
+        topic[field] = todayStr();
+        saveState();
+        renderAll();
+        showToast(`تم تسجيل تاريخ اليوم (${topic[field]})`);
+      } else {
+        editingDateTarget = { id, field };
+        document.getElementById("dateModalTitle").textContent = `تعديل تاريخ: ${topic.title}`;
+        document.getElementById("dateModalInput").value = topic[field];
+        document.getElementById("dateModal").classList.remove("hidden");
+      }
+    }
+  });
+
+  document.getElementById("btnCancelDate").addEventListener("click", () => {
+    document.getElementById("dateModal").classList.add("hidden");
+    editingDateTarget = null;
+  });
+  document.getElementById("btnClearDate").addEventListener("click", () => {
+    if (editingDateTarget) {
+      const t = state.topics.find(x => x.id === editingDateTarget.id);
+      if (t) t[editingDateTarget.field] = "";
+      saveState();
+      renderAll();
+      showToast("تم مسح التاريخ");
+    }
+    document.getElementById("dateModal").classList.add("hidden");
+    editingDateTarget = null;
+  });
+  document.getElementById("btnSaveDate").addEventListener("click", () => {
+    if (editingDateTarget) {
+      const t = state.topics.find(x => x.id === editingDateTarget.id);
+      if (t) t[editingDateTarget.field] = document.getElementById("dateModalInput").value;
+      saveState();
+      renderAll();
+      showToast("تم تحديث التاريخ");
+    }
+    document.getElementById("dateModal").classList.add("hidden");
+    editingDateTarget = null;
+  });
+
+  // Study Log & Timer
+  document.getElementById("logDateInput").value = todayStr();
+
+  document.getElementById("addLogForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const date = document.getElementById("logDateInput").value;
+    const topic = document.getElementById("logTopicSelect").value;
+    const minutes = Number(document.getElementById("logMinutesInput").value);
+    const sessions = document.getElementById("logSessionsInput").value;
+    if (!date || !minutes) return;
+    state.logs.unshift({
+      id: "l_" + Date.now(),
+      date,
+      topic,
+      minutes,
+      sessions
+    });
+    document.getElementById("logMinutesInput").value = "";
+    document.getElementById("logSessionsInput").value = "";
+    saveState();
+    renderAll();
+    showToast(`تم تسجيل ${minutes} دقيقة`);
+  });
+
+  document.getElementById("logTableBody").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn || btn.dataset.action !== "delete-log") return;
+    state.logs = state.logs.filter(l => l.id !== btn.dataset.id);
+    saveState();
+    renderAll();
+  });
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const s = String(timerSeconds % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+  }
+
+  document.getElementById("btnTimerToggle").addEventListener("click", () => {
+    const btn = document.getElementById("btnTimerToggle");
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = "استئناف الجلسة";
+    } else {
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+      btn.textContent = "إيقاف مؤقت";
+    }
+  });
+
+  document.getElementById("btnTimerReset").addEventListener("click", () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerSeconds = 0;
+    updateTimerDisplay();
+    document.getElementById("btnTimerToggle").textContent = "ابدأ الجلسة";
+  });
+
+  document.getElementById("btnTimerSave").addEventListener("click", () => {
+    const mins = Math.max(1, Math.round(timerSeconds / 60));
+    if (timerSeconds < 10) {
+      showToast("شغّل المؤقت أولاً أو أدخل الدقائق يدوياً");
+      return;
+    }
+    state.logs.unshift({
+      id: "l_" + Date.now(),
+      date: todayStr(),
+      topic: document.getElementById("logTopicSelect").value,
+      minutes: mins,
+      sessions: 1
+    });
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerSeconds = 0;
+    updateTimerDisplay();
+    document.getElementById("btnTimerToggle").textContent = "ابدأ الجلسة";
+    saveState();
+    renderAll();
+    showToast(`تم حفظ ${mins} دقيقة في السجل`);
+  });
+
+  // Export CSV (Excel compatible)
+  document.getElementById("btnExportCsv").addEventListener("click", () => {
+    let csv = "\uFEFFSection,Title/Date,FirstStudy/Minutes,SecondStudy/Topic,3rdReview,4thReview,Done\n";
+    state.topics.forEach(t => {
+      csv += `Topic,"${t.title.replace(/"/g, '""')}",${t.firstStudy},${t.secondStudy},${t.thirdStudy},${t.fourthStudy},${t.done ? "Yes" : "No"}\n`;
+    });
+    state.logs.forEach(l => {
+      csv += `Log,${l.date},${l.minutes},"${(l.topic || "").replace(/"/g, '""')}",${l.sessions || ""},,\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Forensic_Tracker_${todayStr()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير ملف Excel (CSV)");
+  });
+
+  // Export JSON backup
+  document.getElementById("btnBackupJson").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Forensic_Backup_${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تنزيل النسخة الاحتياطية");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
